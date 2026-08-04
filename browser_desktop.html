@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Browser Desktop — Sci‑Fi Robot Home</title>
+  <meta name="description" content="苹果风格浏览器桌面视觉原型：科幻机器人背景、时间显示、多搜索引擎搜索与分组网页快捷方式。">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+SC:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans SC', 'system-ui', 'sans-serif'],
+          },
+          boxShadow: {
+            apple: '0 28px 90px rgba(15, 23, 42, .26)',
+            soft: '0 16px 50px rgba(15, 23, 42, .16)',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      --text: #f8fafc;
+      --muted: rgba(248, 250, 252, .72);
+      --panel: rgba(255, 255, 255, .16);
+      --panel-strong: rgba(255, 255, 255, .24);
+      --line: rgba(255, 255, 255, .28);
+      --accent: #60a5fa;
+      --accent-2: #a78bfa;
+      --wallpaper: url('https://images.unsplash.com/photo-1485827404703-89b55fcc595e?auto=format&fit=crop&w=2400&q=90');
+      --wash: linear-gradient(135deg, rgba(8, 13, 28, .54), rgba(13, 20, 35, .24) 45%, rgba(2, 6, 23, .64));
+      --glow: radial-gradient(circle at 25% 14%, rgba(125, 211, 252, .34), transparent 30%), radial-gradient(circle at 78% 18%, rgba(167, 139, 250, .28), transparent 28%);
+    }
+
+    body[data-mode="day"] {
+      --text: #0f172a;
+      --muted: rgba(15, 23, 42, .68);
+      --panel: rgba(255, 255, 255, .52);
+      --panel-strong: rgba(255, 255, 255, .68);
+      --line: rgba(255, 255, 255, .64);
+      --accent: #0284c7;
+      --accent-2: #7c3aed;
+      --wash: linear-gradient(135deg, rgba(224, 242, 254, .62), rgba(255, 255, 255, .28) 48%, rgba(219, 234, 254, .54));
+      --glow: radial-gradient(circle at 24% 16%, rgba(255, 255, 255, .78), transparent 28%), radial-gradient(circle at 82% 18%, rgba(125, 211, 252, .42), transparent 30%);
+    }
+
+    body[data-mode="dusk"] {
+      --text: #fff7ed;
+      --muted: rgba(255, 247, 237, .74);
+      --panel: rgba(88, 28, 45, .28);
+      --panel-strong: rgba(255, 255, 255, .20);
+      --line: rgba(255, 255, 255, .24);
+      --accent: #fb7185;
+      --accent-2: #f59e0b;
+      --wash: linear-gradient(135deg, rgba(76, 29, 149, .36), rgba(251, 146, 60, .20) 48%, rgba(17, 24, 39, .66));
+      --glow: radial-gradient(circle at 18% 18%, rgba(251, 146, 60, .42), transparent 30%), radial-gradient(circle at 82% 18%, rgba(244, 114, 182, .28), transparent 28%);
+    }
+
+    body[data-mode="night"] {
+      --text: #f8fafc;
+      --muted: rgba(248, 250, 252, .72);
+      --panel: rgba(15, 23, 42, .38);
+      --panel-strong: rgba(255, 255, 255, .14);
+      --line: rgba(255, 255, 255, .18);
+      --accent: #60a5fa;
+      --accent-2: #22d3ee;
+      --wash: linear-gradient(135deg, rgba(2, 6, 23, .68), rgba(15, 23, 42, .30) 48%, rgba(2, 6, 23, .78));
+      --glow: radial-gradient(circle at 22% 16%, rgba(59, 130, 246, .30), transparent 30%), radial-gradient(circle at 78% 24%, rgba(34, 211, 238, .18), transparent 28%);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-height: 100vh;
+      overflow-x: hidden;
+      color: var(--text);
+      background: #020617;
+      font-family: Inter, 'Noto Sans SC', system-ui, sans-serif;
+      transition: color .35s ease;
+    }
+
+    .wallpaper,
+    .wallpaper::before,
+    .wallpaper::after {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .wallpaper {
+      z-index: -3;
+      background-image: var(--wallpaper);
+      background-position: center;
+      background-size: cover;
+      transform: scale(1.02);
+      transition: filter .6s ease;
+    }
+
+    .wallpaper::before {
+      content: '';
+      background: var(--wash);
+      z-index: 1;
+      transition: background .6s ease;
+    }
+
+    .wallpaper::after {
+      content: '';
+      background: var(--glow);
+      z-index: 2;
+      mix-blend-mode: screen;
+      transition: background .6s ease;
+    }
+
+    body[data-mode="day"] .wallpaper { filter: saturate(1.06) brightness(1.08); }
+    body[data-mode="dusk"] .wallpaper { filter: saturate(1.18) contrast(1.04) sepia(.10); }
+    body[data-mode="night"] .wallpaper { filter: saturate(1.12) brightness(.78) contrast(1.08); }
+
+    .glass {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      box-shadow: 0 24px 80px rgba(2, 6, 23, .20);
+      backdrop-filter: blur(30px) saturate(160%);
+      -webkit-backdrop-filter: blur(30px) saturate(160%);
+    }
+
+    .mode-button[aria-pressed="true"] {
+      background: var(--panel-strong);
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .28);
+    }
+
+    .shortcut-card {
+      border: 1px solid rgba(255, 255, 255, .16);
+      background: rgba(255, 255, 255, .12);
+      transition: transform .18s ease, background .18s ease, border-color .18s ease;
+    }
+
+    .shortcut-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(255, 255, 255, .38);
+      background: rgba(255, 255, 255, .22);
+    }
+
+    .search-shell:focus-within {
+      box-shadow: 0 30px 100px rgba(2, 6, 23, .28), 0 0 0 4px color-mix(in srgb, var(--accent) 24%, transparent);
+    }
+  </style>
+</head>
+<body data-mode="night" class="antialiased selection:bg-sky-300/40">
+  <div class="wallpaper" aria-hidden="true"></div>
+
+  <main class="mx-auto flex min-h-screen w-full max-w-7xl flex-col px-5 py-6 sm:px-8 lg:px-10">
+    <header class="flex items-center justify-between gap-4">
+      <a href="singyell_portfolio.html" class="glass inline-flex items-center gap-3 rounded-full px-4 py-2 text-sm font-bold transition hover:bg-white/25" aria-label="返回作品集页面">
+        <span class="grid h-8 w-8 place-items-center rounded-full bg-white/25"><i data-lucide="bot" class="h-4 w-4"></i></span>
+        <span>Robot Desktop</span>
+      </a>
+
+      <nav class="glass hidden items-center gap-1 rounded-full p-1 sm:flex" aria-label="桌面背景模式">
+        <button class="mode-button rounded-full px-4 py-2 text-sm font-bold" data-mode-option="day" type="button">白天</button>
+        <button class="mode-button rounded-full px-4 py-2 text-sm font-bold" data-mode-option="dusk" type="button">黄昏</button>
+        <button class="mode-button rounded-full px-4 py-2 text-sm font-bold" data-mode-option="night" type="button">黑夜</button>
+      </nav>
+    </header>
+
+    <section class="flex flex-1 flex-col items-center justify-center pt-16 text-center lg:pt-8">
+      <p id="dateLine" class="mb-2 text-xs font-extrabold tracking-[.38em] sm:text-sm" style="color: var(--muted)">正在同步日期</p>
+      <h1 id="timeLine" class="text-[72px] font-black leading-none tracking-[-.08em] sm:text-[118px] lg:text-[152px]">00:00:00</h1>
+      <p class="mt-5 max-w-2xl text-base font-medium sm:text-lg" style="color: var(--muted)">苹果风格浏览器桌面视觉原型 · 科幻机器人壁纸会跟随白天、黄昏、黑夜切换氛围。</p>
+
+      <form id="searchForm" class="search-shell glass mt-10 flex w-full max-w-3xl items-center gap-2 rounded-[2rem] p-2 text-left transition" role="search">
+        <label class="sr-only" for="engineSelect">搜索引擎</label>
+        <select id="engineSelect" class="min-w-28 rounded-full border-0 bg-white/20 px-4 py-4 font-extrabold text-inherit outline-none backdrop-blur">
+          <option value="https://www.google.com/search?q=">Google</option>
+          <option value="https://www.bing.com/search?q=">Bing</option>
+          <option value="https://duckduckgo.com/?q=">DuckDuckGo</option>
+          <option value="https://www.perplexity.ai/search?q=">Perplexity</option>
+        </select>
+        <input id="searchInput" class="min-w-0 flex-1 bg-transparent px-2 py-4 text-lg font-semibold outline-none placeholder:text-current/45" type="search" placeholder="搜索网页、AI 工具、灵感关键词..." autocomplete="off">
+        <button class="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-white text-slate-950 shadow-soft transition hover:scale-105" aria-label="搜索" type="submit">
+          <i data-lucide="search" class="h-6 w-6"></i>
+        </button>
+      </form>
+
+      <section class="mt-10 grid w-full gap-5 text-left md:grid-cols-3">
+        <article class="glass rounded-[2rem] p-5">
+          <div class="mb-4 flex items-center justify-between"><h2 class="text-lg font-black">AI 工具</h2><i data-lucide="sparkles" class="h-5 w-5"></i></div>
+          <div class="grid grid-cols-2 gap-3" data-links="ai"></div>
+        </article>
+        <article class="glass rounded-[2rem] p-5">
+          <div class="mb-4 flex items-center justify-between"><h2 class="text-lg font-black">灵感中心</h2><i data-lucide="palette" class="h-5 w-5"></i></div>
+          <div class="grid grid-cols-2 gap-3" data-links="inspiration"></div>
+        </article>
+        <article class="glass rounded-[2rem] p-5">
+          <div class="mb-4 flex items-center justify-between"><h2 class="text-lg font-black">新闻资讯</h2><i data-lucide="newspaper" class="h-5 w-5"></i></div>
+          <div class="grid grid-cols-2 gap-3" data-links="news"></div>
+        </article>
+      </section>
+    </section>
+
+    <footer class="pb-2 pt-8 text-center text-xs font-medium" style="color: var(--muted)">
+      <span>下一步可扩展：自定义壁纸上传、添加快捷方式、分组编辑、天气组件与待办便签。</span>
+    </footer>
+  </main>
+
+  <script>
+    const shortcutGroups = {
+      ai: [
+        ['ChatGPT', 'https://chatgpt.com', 'message-circle'],
+        ['Midjourney', 'https://www.midjourney.com', 'image'],
+        ['Runway', 'https://runwayml.com', 'video'],
+        ['Hugging Face', 'https://huggingface.co', 'brain']
+      ],
+      inspiration: [
+        ['Behance', 'https://www.behance.net', 'aperture'],
+        ['Dribbble', 'https://dribbble.com', 'circle-dot'],
+        ['Pinterest', 'https://www.pinterest.com', 'pin'],
+        ['Awwwards', 'https://www.awwwards.com', 'award']
+      ],
+      news: [
+        ['Google News', 'https://news.google.com', 'radio'],
+        ['36Kr', 'https://36kr.com', 'zap'],
+        ['The Verge', 'https://www.theverge.com', 'rss'],
+        ['Product Hunt', 'https://www.producthunt.com', 'rocket']
+      ]
+    };
+
+    const body = document.body;
+    const timeLine = document.getElementById('timeLine');
+    const dateLine = document.getElementById('dateLine');
+    const modeButtons = [...document.querySelectorAll('[data-mode-option]')];
+    let manualMode = localStorage.getItem('browser-desktop-mode');
+
+    function modeForHour(hour) {
+      if (hour >= 6 && hour < 17) return 'day';
+      if (hour >= 17 && hour < 20) return 'dusk';
+      return 'night';
+    }
+
+    function setMode(mode, save = false) {
+      body.dataset.mode = mode;
+      modeButtons.forEach((button) => {
+        button.setAttribute('aria-pressed', String(button.dataset.modeOption === mode));
+      });
+      if (save) {
+        manualMode = mode;
+        localStorage.setItem('browser-desktop-mode', mode);
+      }
+    }
+
+    function updateClock() {
+      const now = new Date();
+      timeLine.textContent = new Intl.DateTimeFormat('zh-CN', {
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hour12: false
+      }).format(now);
+      dateLine.textContent = new Intl.DateTimeFormat('zh-CN', {
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric',
+        weekday: 'long'
+      }).format(now);
+      if (!manualMode) setMode(modeForHour(now.getHours()));
+    }
+
+    function renderShortcuts() {
+      Object.entries(shortcutGroups).forEach(([group, items]) => {
+        const container = document.querySelector(`[data-links="${group}"]`);
+        container.innerHTML = items.map(([name, url, icon]) => `
+          <a class="shortcut-card rounded-2xl p-4" href="${url}" target="_blank" rel="noreferrer">
+            <i data-lucide="${icon}" class="mb-3 h-5 w-5"></i>
+            <span class="block text-sm font-extrabold">${name}</span>
+          </a>
+        `).join('');
+      });
+    }
+
+    document.getElementById('searchForm').addEventListener('submit', (event) => {
+      event.preventDefault();
+      const query = document.getElementById('searchInput').value.trim();
+      if (!query) return;
+      window.location.href = document.getElementById('engineSelect').value + encodeURIComponent(query);
+    });
+
+    modeButtons.forEach((button) => {
+      button.addEventListener('click', () => setMode(button.dataset.modeOption, true));
+    });
+
+    renderShortcuts();
+    updateClock();
+    setInterval(updateClock, 1000);
+    lucide.createIcons();
+  </script>
+</body>
+</html>
